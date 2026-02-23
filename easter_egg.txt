@@ -1,0 +1,36 @@
+import ctypes
+import time
+
+# Load library Windows yang diperlukan
+user32 = ctypes.windll.user32
+gdi32 = ctypes.windll.gdi32
+
+def get_pixel_color(x, y):
+    # Ambil Handle ke Device Context (DC) seluruh layar (0)
+    hdc = user32.GetDC(0)
+    # Ambil warna pixel di koordinat x, y
+    color = gdi32.GetPixel(hdc, x, y)
+    # Lepaskan DC agar tidak memory leak
+    user32.ReleaseDC(0, hdc)
+    return color
+
+print("Mulai deteksi XYZZY (ctypes)...")
+print("Perhatikan pojok kiri atas layar (0,0)")
+
+try:
+    while True:
+        # 0x000000 adalah Hitam (BOM), 0xFFFFFF adalah Putih (AMAN)
+        color = get_pixel_color(0, 0)
+        
+        if color == 0: # Hitam
+            print(">>> [!] BOM TERDETEKSI! <<<          ", end="\r")
+        elif color == 0xFFFFFF: # Putih
+            print(">>> [.] AMAN               <<<          ", end="\r")
+        else:
+            print(f"Warna lain: {color}                     ", end="\r")
+            
+        # Gunakan jeda sangat kecil agar tidak melewatkan perubahan pixel
+        time.sleep(0.01)
+
+except KeyboardInterrupt:
+    print("\nProgram dihentikan.")
